@@ -12,9 +12,9 @@
             <i class="bi bi-clock-history me-2"></i>Riwayat Peminjaman Lab
         </h5>
 
-        <ul class="nav nav-pills gap-1">
+        <ul class="nav nav-pills sm">
             <li class="nav-item">
-                <a class="nav-link py-1 px-3 {{ empty($status) ? 'active' : '' }}"
+                <a class="nav-link {{ empty($status) ? 'active' : '' }} py-1 px-3"
                    href="{{ route('aslab.riwayat-peminjaman') }}">
                     Semua ({{ $counts['semua'] }})
                 </a>
@@ -43,7 +43,7 @@
 
 @section('card-body')
     <table class="table table-bordered table-hover text-center align-middle mb-0">
-        <thead class="table-dark">
+        <thead class="table">
             <tr>
                 <th>No</th>
                 <th>Peminjam</th>
@@ -71,15 +71,11 @@
                     </td>
                     <td>
                         @if ($item->status === 'disetujui')
-                            <span class="badge bg-success">Disetujui</span>
+                            <h5><span class="badge bg-success">Disetujui</span></h5>
                         @elseif ($item->status === 'ditolak')
-<<<<<<< Updated upstream
-                            <span class="badge bg-danger">Ditolak</span>
-=======
                             <h5><span class="badge bg-danger">Ditolak</span></h5>
                         @elseif ($item->status === 'selesai')
                             <h5><span class="badge bg-primary">Selesai</span></h5>
->>>>>>> Stashed changes
                         @else
                             <span class="badge bg-warning text-dark">Pending</span>
                         @endif
@@ -89,6 +85,7 @@
                             class="btn btn-sm btn-outline-primary"
                             data-bs-toggle="modal"
                             data-bs-target="#DetailModal"
+
                             data-nama="{{ $item->user->name ?? '-' }}"
                             data-nim="{{ $item->user->nim_nip ?? '-' }}"
                             data-kelas="{{ $item->user->kelas_jurusan ?? '-' }}"
@@ -102,13 +99,18 @@
                             data-verifikator="{{ $item->verifikator->name ?? '-' }}"
                             data-verified-at="{{ $item->verified_at ? $item->verified_at->format('d M Y H:i') : '-' }}"
                             data-catatan="{{ $item->catatan_aslab ?? '-' }}"
+
+                            {{-- Data Log Kunci --}}
+                            data-has-log-kunci="{{ $item->logKunci ? '1' : '0' }}"
                             data-status-kunci="{{ $item->logKunci ? ucwords(str_replace('_', ' ', $item->logKunci->status_kunci)) : '-' }}"
                             data-penitip="{{ $item->logKunci ? $item->logKunci->nama_penitip . ' (' . $item->logKunci->nomor_identitas_ktm . ')' : '-' }}"
                             data-waktu-ambil="{{ $item->logKunci?->waktu_diambil ? \Carbon\Carbon::parse($item->logKunci->waktu_diambil)->format('d M Y H:i') : '-' }}"
                             data-waktu-kembali="{{ $item->logKunci?->waktu_dikembalikan ? \Carbon\Carbon::parse($item->logKunci->waktu_dikembalikan)->format('d M Y H:i') : '-' }}"
                             data-kondisi="{{ $item->logKunci?->catatan_kondisi ?? '-' }}">
+
                             <i class="bi bi-eye"></i>
                         </button>
+
                     </td>
                 </tr>
             @empty
@@ -133,75 +135,101 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
+                
                 <div class="modal-body">
                     <table class="table table-sm table-borderless mb-0">
-                        <tr>
-                            <th style="width: 35%">Peminjam</th>
-                            <td>: <span id="d_nama"></span> (<span id="d_nim"></span>)</td>
-                        </tr>
-                        <tr>
-                            <th>Prodi / Kelas</th>
-                            <td>: <span id="d_kelas"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Lab</th>
-                            <td>: <span id="d_lab"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Lab Alternatif</th>
-                            <td>: <span id="d_lab_alt"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Tipe Peminjaman</th>
-                            <td>: <span id="d_tipe"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Tanggal & Jam</th>
-                            <td>: <span id="d_tanggal"></span> | <span id="d_jam"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Keperluan</th>
-                            <td>: <span id="d_keperluan"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Status</th>
-                            <td>: <span id="d_status" class="fw-bold"></span></td>
-                        </tr>
-                        <tr>
-                            <th>Diverifikasi Oleh</th>
-                            <td>: <span id="d_verifikator"></span> (<span id="d_verified_at"></span>)</td>
-                        </tr>
-                        <tr>
-                            <th>Catatan Aslab</th>
-                            <td>: <span id="d_catatan"></span></td>
-                        </tr>
-                            <tbody id="section_log_kunci" class="d-none">
-                                <tr>
-                                    <td colspan="2"><hr class="my-2"></td>
-                                </tr>
-                                <tr>
-                                    <th style="width: 35%">Status Kunci</th>
-                                    <td>: <span id="d_status_kunci" class="fw-semibold"></span></td>
-                                </tr>
-                                <tr>
-                                    <th>Penitip KTM</th>
-                                    <td>: <span id="d_penitip"></span></td>
-                                </tr>
-                                <tr>
-                                    <th>Waktu Ambil Kunci</th>
-                                    <td>: <span id="d_waktu_ambil"></span></td>
-                                </tr>
-                                <tr>
-                                    <th>Waktu Kembali Kunci</th>
-                                    <td>: <span id="d_waktu_kembali"></span></td>
-                                </tr>
-                                <tr>
-                                    <th>Catatan Kondisi</th>
-                                    <td>: <span id="d_kondisi"></span></td>
-                                </tr>
-                            </tbody>
+
+                        <tbody>
+                            <tr>
+                                <th style="width: 35%">Peminjam</th>
+                                <td>: <span id="d_nama"></span> (<span id="d_nim"></span>)</td>
+                            </tr>
+
+                            <tr>
+                                <th>Prodi / Kelas</th>
+                                <td>: <span id="d_kelas"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Lab</th>
+                                <td>: <span id="d_lab"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Lab Alternatif</th>
+                                <td>: <span id="d_lab_alt"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Tipe Peminjaman</th>
+                                <td>: <span id="d_tipe"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Tanggal & Jam</th>
+                                <td>: <span id="d_tanggal"></span> | <span id="d_jam"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Keperluan</th>
+                                <td>: <span id="d_keperluan"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Status</th>
+                                <td>: <span id="d_status" class="fw-bold"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Diverifikasi Oleh</th>
+                                <td>: <span id="d_verifikator"></span> (<span id="d_verified_at"></span>)</td>
+                            </tr>
+
+                            <tr>
+                                <th>Catatan Aslab</th>
+                                <td>: <span id="d_catatan"></span></td>
+                            </tr>
+                        </tbody>
+
+                        {{-- Bagian Log Kunci --}}
+                        <tbody id="section_log_kunci" class="d-none">
+
+                            <tr>
+                                <td colspan="2">
+                                    <hr class="my-2">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th style="width: 35%">Status Kunci</th>
+                                <td>: <span id="d_status_kunci" class="fw-semibold"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Penitip KTM</th>
+                                <td>: <span id="d_penitip"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Waktu Ambil Kunci</th>
+                                <td>: <span id="d_waktu_ambil"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Waktu Kembali Kunci</th>
+                                <td>: <span id="d_waktu_kembali"></span></td>
+                            </tr>
+
+                            <tr>
+                                <th>Catatan Kondisi</th>
+                                <td>: <span id="d_kondisi"></span></td>
+                            </tr>
+
+                        </tbody>
+
                     </table>
                 </div>
+
 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
@@ -210,55 +238,65 @@
         </div>
     </div>
 
-    <script>
-        document.getElementById('DetailModal').addEventListener('show.bs.modal', function (event) {
-            const btn = event.relatedTarget;
-            if (!btn) return;
+<script>
+document.getElementById('DetailModal')
+    .addEventListener('show.bs.modal', function (event) {
 
-<<<<<<< Updated upstream
-            document.getElementById('d_nama').textContent        = btn.dataset.nama;
-            document.getElementById('d_nim').textContent         = btn.dataset.nim;
-            document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
-            document.getElementById('d_lab').textContent         = btn.dataset.lab;
-            document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
-            document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
-            document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
-            document.getElementById('d_jam').textContent         = btn.dataset.jam;
-            document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
-            document.getElementById('d_status').textContent      = btn.dataset.status;
-            document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
-            document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
-            document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
-        });
-    </script>
-=======
-        document.getElementById('d_nama').textContent        = btn.dataset.nama;
-        document.getElementById('d_nim').textContent         = btn.dataset.nim;
-        document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
-        document.getElementById('d_lab').textContent         = btn.dataset.lab;
-        document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
-        document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
-        document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
-        document.getElementById('d_jam').textContent         = btn.dataset.jam;
-        document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
-        document.getElementById('d_status').textContent      = btn.dataset.status;
+        // Mengambil tombol yang memicu modal
+        const btn = event.relatedTarget;
+
+        if (!btn) return;
+
+        // =====================================
+        // 1. MENGISI INFORMASI PEMINJAMAN
+        // =====================================
+
+        document.getElementById('d_nama').textContent = btn.dataset.nama;
+        document.getElementById('d_nim').textContent = btn.dataset.nim;
+        document.getElementById('d_kelas').textContent = btn.dataset.kelas;
+        document.getElementById('d_lab').textContent = btn.dataset.lab;
+        document.getElementById('d_lab_alt').textContent = btn.dataset.labAlt;
+        document.getElementById('d_tipe').textContent = btn.dataset.tipe;
+        document.getElementById('d_tanggal').textContent = btn.dataset.tanggal;
+        document.getElementById('d_jam').textContent = btn.dataset.jam;
+        document.getElementById('d_keperluan').textContent = btn.dataset.keperluan;
+        document.getElementById('d_status').textContent = btn.dataset.status;
         document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
         document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
-        document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
+        document.getElementById('d_catatan').textContent = btn.dataset.catatan;
+
+
+        // =====================================
+        // 2. MENGATUR TAMPILAN LOG KUNCI
+        // =====================================
 
         const sectionLogKunci = document.getElementById('section_log_kunci');
 
-        if (btn.dataset.status.toLowerCase() === 'selesai') {
+        // Memeriksa status peminjaman dan ketersediaan log
+        const status = btn.dataset.status.toLowerCase();
+        const hasLogKunci = btn.dataset.hasLogKunci === '1';
+
+        if (status === 'selesai' && hasLogKunci) {
+
+            // Menampilkan bagian log kunci
             sectionLogKunci.classList.remove('d-none');
-            document.getElementById('d_status_kunci').textContent  = btn.dataset.statusKunci;
-            document.getElementById('d_penitip').textContent       = btn.dataset.penitip;
-            document.getElementById('d_waktu_ambil').textContent   = btn.dataset.waktuAmbil;
+
+            // Mengisi informasi log kunci
+            document.getElementById('d_status_kunci').textContent = btn.dataset.statusKunci;
+            document.getElementById('d_penitip').textContent = btn.dataset.penitip;
+            document.getElementById('d_waktu_ambil').textContent = btn.dataset.waktuAmbil;
             document.getElementById('d_waktu_kembali').textContent = btn.dataset.waktuKembali;
-            document.getElementById('d_kondisi').textContent       = btn.dataset.kondisi;
+            document.getElementById('d_kondisi').textContent = btn.dataset.kondisi;
+
         } else {
+
+            // Menyembunyikan bagian log kunci
             sectionLogKunci.classList.add('d-none');
+
         }
+
     });
 </script>
->>>>>>> Stashed changes
+
+
 @endsection

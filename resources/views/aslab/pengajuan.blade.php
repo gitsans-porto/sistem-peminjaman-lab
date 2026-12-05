@@ -1,109 +1,93 @@
 @extends('layout.master')
 
-@section('header')
-    <!-- <h5 class="mb-0 fw-bold">Pengajuan Peminjaman Lab</h5> -->
+@section('card-header')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
+        <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1">
+            <i class="bi bi-list-task me-2"></i>Daftar Pengajuan Masuk
+        </h5>
+        <h5 class="card-title mb-0 fw-bold p-2 flex-grow-2">
+            <span class="badge bg-primary">
+                {{ $pengajuans->count() }} Menunggu Verifikasi
+            </span>
+        </h5>
+    </div>
 @endsection
 
-@section('custom-content')
-<main class="app-main">
-    <div class="app-content-header py-3">
-        <div class="container-fluid"></div>
-    </div>
+@section('card-body')
+    <table class="table table-bordered table-hover text-center align-middle mb-0">
+        <thead class="table">
+            <tr>
+                <th>No</th>
+                <th>Peminjam</th>
+                <th>Lab</th>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Keperluan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($pengajuans as $item)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td class="text-start">
+                        <div class="fw-semibold">{{ $item->user->name ?? '-' }}</div>
+                        <small class="text-muted">
+                            {{ $item->user->nim_nip ?? '' }}
+                            @if (!empty($item->user->kelas_jurusan))
+                                · {{ $item->user->kelas_jurusan }}
+                            @endif
+                        </small>
+                    </td>
+                    <td>{{ $item->lab->nama_lab ?? '-' }}</td>
+                    <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
+                    <td>
+                        {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
+                        -
+                        {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
+                    </td>
+                    <td class="text-start">{{ $item->keperluan }}</td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-1">
+                            <button type="button"
+                                class="btn btn-sm btn-success"
+                                data-bs-toggle="modal"
+                                data-bs-target="#SetujuiModal"
+                                data-action="{{ route('aslab.pengajuan.setujui', $item) }}"
+                                data-nama="{{ $item->user->name ?? '-' }} ({{ $item->user->nim_nip ?? '-' }})"
+                                data-lab="{{ $item->lab->nama_lab ?? '-' }}"
+                                data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
+                                data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                data-keperluan="{{ $item->keperluan }}">
+                                <i class="bi bi-check-circle"></i> Setujui
+                            </button>
 
-    <div class="app-content">
-        <div class="container-fluid">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex align-items-center">
-                    <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1">
-                        <i class="bi bi-list-task me-2"></i>Daftar Pengajuan Masuk
-                    </h5>
-                    <h5 class="card-title mb-0 fw-bold p-2 flex-grow-2">
-                        <span class="badge bg-primary">
-                            {{ $pengajuans->count() }} Menunggu Verifikasi
-                        </span>
-                    </h5>
-                </div>
-
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover text-center align-middle mb-0">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Peminjam</th>
-                                    <th>Lab</th>
-                                    <th>Tanggal</th>
-                                    <th>Jam</th>
-                                    <th>Keperluan</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($pengajuans as $item)
-                                    <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td class="text-start">
-                                            <div class="fw-semibold">{{ $item->user->name ?? '-' }}</div>
-                                            <small class="text-muted">
-                                                {{ $item->user->nim_nip ?? '' }}
-                                                @if (!empty($item->user->kelas_jurusan))
-                                                    · {{ $item->user->kelas_jurusan }}
-                                                @endif
-                                            </small>
-                                        </td>
-                                        <td>{{ $item->lab->nama_lab ?? '-' }}</td>
-                                        <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
-                                        <td>
-                                            {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
-                                            -
-                                            {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
-                                        </td>
-                                        <td class="text-start">{{ $item->keperluan }}</td>
-                                        <td>
-                                            <div class="d-flex justify-content-center gap-1">
-                                                <button type="button"
-                                                    class="btn btn-sm btn-success"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#SetujuiModal"
-                                                    data-action="{{ route('aslab.pengajuan.setujui', $item) }}"
-                                                    data-nama="{{ $item->user->name ?? '-' }} ({{ $item->user->nim_nip ?? '-' }})"
-                                                    data-lab="{{ $item->lab->nama_lab ?? '-' }}"
-                                                    data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
-                                                    data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
-                                                    data-keperluan="{{ $item->keperluan }}">
-                                                    <i class="bi bi-check-circle"></i> Setujui
-                                                </button>
-
-                                                <button type="button"
-                                                    class="btn btn-sm btn-danger"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#TolakModal"
-                                                    data-action="{{ route('aslab.pengajuan.tolak', $item) }}"
-                                                    data-nama="{{ $item->user->name ?? '-' }} ({{ $item->user->nim_nip ?? '-' }})"
-                                                    data-lab="{{ $item->lab->nama_lab ?? '-' }}"
-                                                    data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
-                                                    data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
-                                                    data-keperluan="{{ $item->keperluan }}">
-                                                    <i class="bi bi-x-circle"></i> Tolak
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center text-muted py-4">
-                                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-                                            Tidak ada pengajuan peminjaman yang menunggu verifikasi.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+                            <button type="button"
+                                class="btn btn-sm btn-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#TolakModal"
+                                data-action="{{ route('aslab.pengajuan.tolak', $item) }}"
+                                data-nama="{{ $item->user->name ?? '-' }} ({{ $item->user->nim_nip ?? '-' }})"
+                                data-lab="{{ $item->lab->nama_lab ?? '-' }}"
+                                data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
+                                data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                data-keperluan="{{ $item->keperluan }}">
+                                <i class="bi bi-x-circle"></i> Tolak
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                        Tidak ada pengajuan peminjaman yang menunggu verifikasi.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+                    
 
     {{-- Modal Konfirmasi Setujui --}}
     <div class="modal fade" id="SetujuiModal" tabindex="-1" data-bs-backdrop="static">
