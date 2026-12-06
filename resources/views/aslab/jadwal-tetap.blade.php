@@ -1,103 +1,88 @@
 @extends('layout.master')
 
-@section('custom-content')
-<main class="app-main">
-    <div class="app-content-header py-3">
-        <div class="container-fluid">
-            {{-- <h3 class="mb-0">Jadwal Tetap Lab</h3> --}}
+@section('card-header')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
+        <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1 mb-0">
+            <i class="bi bi-calendar-week me-2"></i>Jadwal Tetap Lab
+        </h5>
+        <div class="p-2">
+            <a href="" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalTambahJadwal">
+            <i class="bi bi-plus-circle"></i> Tambah</a>
         </div>
     </div>
+@endsection
 
-    <div class="app-content">
-        <div class="container-fluid">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex align-items-center">
-                    <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1 mb-0">
-                        <i class="bi bi-calendar-week me-2"></i>Jadwal Tetap Lab
-                    </h5>
-                    <div class="p-2">
-                        <a href="" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalTambahJadwal">
-                        <i class="bi bi-plus-circle"></i> Tambah</a>
-                    </div>
-                </div>
-
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover text-center align-middle mb-0">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th scope="col">No</th>
-                                    <th scope="col">Lab</th>
-                                    <th scope="col">Hari</th>
-                                    <th scope="col">Jam</th>
-                                    <th scope="col">Mata Kuliah</th>
-                                    <th scope="col">Dosen</th>
-                                    <th scope="col">Kelas / Prodi</th>
-                                    <th scope="col">Angkatan</th>
-                                    <th scope="col">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($jadwal as $index => $item)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $item->lab->nama_lab ?? '-' }}</td>
-                                    <td>
-                                        <span class="badge bg-primary">
-                                            {{ ucfirst($item->hari) }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                    {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
-                                    -
-                                    {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
-                                    </td>
-                                    <td>{{ $item->mata_kuliah }}</td>
-                                    <td>{{ $item->dosen_pengampu }}</td>
-                                    <td>{{ $item->kelas_prodi }}</td>
-                                    <td>{{ $item->angkatan }}</td>
-                                    <td>
-                                        <button 
-                                            type="button" 
-                                            class="btn btn-outline-warning btn-sm"
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalEditJadwal"
-                                            data-id="{{ $item->id }}"
-                                            data-lab="{{ $item->lab_id }}"
-                                            data-hari="{{ $item->hari }}"
-                                            data-jam-mulai="{{ $item->jam_mulai }}"
-                                            data-jam-selesai="{{ $item->jam_selesai }}"
-                                            data-mata-kuliah="{{ $item->mata_kuliah }}"
-                                            data-dosen="{{ $item->dosen_pengampu }}"
-                                            data-kelas="{{ $item->kelas_prodi }}"
-                                            data-angkatan="{{ $item->angkatan }}">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </button>
-                                        <button type="button"
-                                            class="btn btn-sm btn-outline-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#DeleteModal"
-                                            data-action="{{ route('aslab.jadwal-tetap.destroy', $item->id) }}"
-                                            data-nama="{{ $item->mata_kuliah }}">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">
-                                        <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-                                        Belum ada jadwal tetap.
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+@section('card-body')
+    <table class="table table-bordered table-hover text-center align-middle mb-0">
+        <thead class="table">
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Lab</th>
+                <th scope="col">Hari</th>
+                <th scope="col">Jam</th>
+                <th scope="col">Mata Kuliah</th>
+                <th scope="col">Dosen</th>
+                <th scope="col">Kelas / Prodi</th>
+                <th scope="col">Angkatan</th>
+                <th scope="col">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($jadwal as $index => $item)
+            <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ $item->lab->nama_lab ?? '-' }}</td>
+                <td>
+                    <span class="badge bg-primary">
+                        {{ ucfirst($item->hari) }}
+                    </span>
+                </td>
+                <td>
+                {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
+                -
+                {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
+                </td>
+                <td>{{ $item->mata_kuliah }}</td>
+                <td>{{ $item->dosen_pengampu }}</td>
+                <td>{{ $item->kelas_prodi }}</td>
+                <td>{{ $item->angkatan }}</td>
+                <td>
+                    <button 
+                        type="button" 
+                        class="btn btn-outline-warning btn-sm"
+                        data-bs-toggle="modal" 
+                        data-bs-target="#modalEditJadwal"
+                        data-id="{{ $item->id }}"
+                        data-lab="{{ $item->lab_id }}"
+                        data-hari="{{ $item->hari }}"
+                        data-jam-mulai="{{ $item->jam_mulai }}"
+                        data-jam-selesai="{{ $item->jam_selesai }}"
+                        data-mata-kuliah="{{ $item->mata_kuliah }}"
+                        data-dosen="{{ $item->dosen_pengampu }}"
+                        data-kelas="{{ $item->kelas_prodi }}"
+                        data-angkatan="{{ $item->angkatan }}">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#DeleteModal"
+                        data-action="{{ route('aslab.jadwal-tetap.destroy', $item->id) }}"
+                        data-nama="{{ $item->mata_kuliah }}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="9" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                    Belum ada jadwal tetap.
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
 
     {{-- Modal Untuk Tambah Jadwal Tetap --}}
     <div class="modal fade" id="modalTambahJadwal" tabindex="-1" aria-labelledby="modalTambahJadwalLabel" aria-hidden="true" data-bs-backdrop="static">
@@ -355,5 +340,5 @@
         document.getElementById('deleteNama').textContent = btn.dataset.nama;
     });
 </script>
-</main>
+
 @endsection
