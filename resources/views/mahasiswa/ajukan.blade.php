@@ -23,8 +23,7 @@
                 </div>
                 <div class="card-body">
                     <p class="mb-2">Pengajuan masuk ke Aslab untuk ditinjau. Hasilnya muncul di Notifikasi.</p>
-                    <p class="mb-2">Kalau lab yang diminta penuh, Aslab bisa menawarkan lab terjadwal yang tidak terpakai.</p>
-                    <p class="mb-0">Pembatalan hanya bisa selama status masih Menunggu atau Ditawari.</p>
+                    <p class="mb-0">Pembatalan hanya bisa selama status masih pending.</p>
                 </div>
             </div>
 
