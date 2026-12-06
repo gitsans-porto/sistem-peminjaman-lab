@@ -8,6 +8,8 @@ use App\Models\Peminjaman;
 use App\Models\JadwalTetap;
 use App\Models\LogKunci;
 use App\Enums\LabStatus;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -16,7 +18,7 @@ class MahasiswaController extends Controller
 {
     // ==================== List hari untuk menyesuaikan jadwal tetap yng bisa dikonfirmasi ====================
 
-    private function hariIni(): string
+    private function hariDariTanggal(CarbonInterface $tanggal): string
     {
         $hariMap = [
             1 => 'senin',
@@ -28,7 +30,12 @@ class MahasiswaController extends Controller
             7 => 'minggu',
         ];
 
-        return $hariMap[now()->dayOfWeekIso];
+        return $hariMap[$tanggal->dayOfWeekIso];
+    }
+
+    private function hariIni(): string
+    {
+        return $this->hariDariTanggal(now());
     }
 
     // ==================== HALAMAN BERANDA (mahasiswa/beranda) ====================
@@ -69,8 +76,14 @@ class MahasiswaController extends Controller
         }
 
         $semuaJadwalHariIni = JadwalTetap::where('hari', $hariIni)->get();
+        $jamSekarang = now()->format('H:i:s');
         $labTerjadwal = [];
         foreach ($semuaJadwalHariIni as $jadwal) {
+            $sedangBerlangsung = $jadwal->jam_mulai <= $jamSekarang && $jadwal->jam_selesai > $jamSekarang;
+            if (!$sedangBerlangsung) {
+                continue;
+            }
+
             $dibatalkan = $peminjamanJadwalHariIni
                 ->where('lab_id', $jadwal->lab_id)
                 ->where('jam_mulai', $jadwal->jam_mulai)
@@ -79,7 +92,7 @@ class MahasiswaController extends Controller
                 ->isNotEmpty();
 
             if (!$dibatalkan) {
-                $labTerjadwal[$jadwal->lab_id][] = $jadwal->kelas_prodi;
+                $labTerjadwal[$jadwal->lab_id] = true;
             }
         }
 
@@ -236,6 +249,33 @@ class MahasiswaController extends Controller
         $lab = Lab::findOrFail($validated['lab_id']);
         if ($lab->status === LabStatus::Maintenance) {
             return back()->withErrors(['lab_id' => 'Laboratorium ini sedang dalam masa maintenance dan tidak bisa dipinjam.'])->withInput();
+        }
+
+        $hariPengajuan = $this->hariDariTanggal(Carbon::parse($validated['tanggal_peminjaman']));
+        $jamMulai = Carbon::parse($validated['jam_mulai'])->format('H:i:s');
+        $jamSelesai = Carbon::parse($validated['jam_selesai'])->format('H:i:s');
+
+        $jadwalBentrokList = JadwalTetap::where('lab_id', $validated['lab_id'])
+            ->where('hari', $hariPengajuan)
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->get();
+
+        foreach ($jadwalBentrokList as $jadwalBentrok) {
+            $sudahDibatalkan = Peminjaman::where('lab_id', $validated['lab_id'])
+                ->where('tipe_peminjaman', 'jadwal_tetap')
+                ->whereDate('tanggal_peminjaman', $validated['tanggal_peminjaman'])
+                ->where('jam_mulai', $jadwalBentrok->jam_mulai)
+                ->where('jam_selesai', $jadwalBentrok->jam_selesai)
+                ->where('status', 'dibatalkan')
+                ->exists();
+
+            if (!$sudahDibatalkan) {
+                $rentang = substr($jadwalBentrok->jam_mulai, 0, 5) . '-' . substr($jadwalBentrok->jam_selesai, 0, 5);
+                return back()->withErrors([
+                    'jam_mulai' => "Lab ini sedang terjadwal pada jam {$rentang} dan tidak dapat dipinjam.",
+                ])->withInput();
+            }
         }
 
         Peminjaman::create([

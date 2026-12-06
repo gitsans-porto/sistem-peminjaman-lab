@@ -23,8 +23,7 @@
                 </div>
                 <div class="card-body">
                     <p class="mb-2">Pengajuan masuk ke Aslab untuk ditinjau. Hasilnya muncul di Notifikasi.</p>
-                    <p class="mb-2">Kalau lab yang diminta penuh, Aslab bisa menawarkan lab terjadwal yang tidak terpakai.</p>
-                    <p class="mb-0">Pembatalan hanya bisa selama status masih Menunggu atau Ditawari.</p>
+                    <p class="mb-0">Pembatalan hanya bisa selama status masih pending.</p>
                 </div>
             </div>
 
@@ -54,24 +53,33 @@
 
                         <div class="mb-3">
                             <label for="tanggal_peminjaman" class="form-label fw-medium">Tanggal</label>
-                            <input type="date" name="tanggal_peminjaman" id="tanggal_peminjaman" class="form-control" required>
+                            <input type="date" name="tanggal_peminjaman" id="tanggal_peminjaman" class="form-control"
+                                value="{{ old('tanggal_peminjaman') }}" required>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label for="jam_mulai" class="form-label fw-medium">Jam mulai</label>
-                                <input type="time" name="jam_mulai" id="jam_mulai" class="form-control" required>
+                                <input type="time" name="jam_mulai" id="jam_mulai" class="form-control"
+                                    value="{{ old('jam_mulai') }}" required>
+                                @error('jam_mulai')
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
+                                @enderror
                             </div>
                             <div class="col-md-6">
                                 <label for="jam_selesai" class="form-label fw-medium">Jam selesai</label>
-                                <input type="time" name="jam_selesai" id="jam_selesai" class="form-control" required>
+                                <input type="time" name="jam_selesai" id="jam_selesai" class="form-control"
+                                    value="{{ old('jam_selesai') }}" required>
+                                @error('jam_selesai')
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
 
                         <div class="mb-4">
                             <label for="keperluan" class="form-label fw-medium">Keperluan</label>
                             <textarea name="keperluan" id="keperluan" rows="4" class="form-control" 
-                                      placeholder="isi keperluan peminjaman lab disini" required></textarea>
+                                      placeholder="isi keperluan peminjaman lab disini" required>{{ old('keperluan') }}</textarea>
                         </div>
 
                         <div class="row g-2">

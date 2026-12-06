@@ -171,7 +171,7 @@
                                 </span>
                             @elseif (!empty($labTerjadwal[$lab->id]))
                                 <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
-                                    Terjadwal ({{ implode(', ', array_unique($labTerjadwal[$lab->id])) }})
+                                    Terjadwal
                                 </span>
                             @else
                                 <span class="badge bg-success px-3 py-2">
