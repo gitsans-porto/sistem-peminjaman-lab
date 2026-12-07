@@ -98,7 +98,7 @@ class MahasiswaController extends Controller
 
         // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini
         $jadwalHariIni = $jadwalHariIni->filter(
-            fn ($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
+            fn($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
         )->values();
 
         return view('mahasiswa.beranda', compact(
@@ -159,9 +159,9 @@ class MahasiswaController extends Controller
             ['peminjaman_id' => $peminjaman->id],
             [
                 'nomor_identitas_ktm' => auth()->user()->nim_nip,
-                'nama_penitip'        => auth()->user()->name,
-                'status_kunci'        => 'sedang_dipinjam',
-                'waktu_diambil'       => now(),
+                'nama_penitip' => auth()->user()->name,
+                'status_kunci' => 'sedang_dipinjam',
+                'waktu_diambil' => now(),
             ]
         );
 
@@ -186,10 +186,10 @@ class MahasiswaController extends Controller
             ['peminjaman_id' => $peminjaman->id],
             [
                 'nomor_identitas_ktm' => auth()->user()->nim_nip,
-                'nama_penitip'        => auth()->user()->name,
-                'status_kunci'        => 'sudah_dikembalikan',
-                'waktu_dikembalikan'  => now(),
-                'catatan_kondisi'     => $validated['catatan_kondisi'],
+                'nama_penitip' => auth()->user()->name,
+                'status_kunci' => 'sudah_dikembalikan',
+                'waktu_dikembalikan' => now(),
+                'catatan_kondisi' => $validated['catatan_kondisi'],
             ]
         );
 
@@ -214,16 +214,16 @@ class MahasiswaController extends Controller
     {
         Peminjaman::updateOrCreate(
             [
-                'user_id'            => auth()->id(),
-                'lab_id'             => $jadwal->lab_id,
-                'tipe_peminjaman'    => 'jadwal_tetap',
+                'user_id' => auth()->id(),
+                'lab_id' => $jadwal->lab_id,
+                'tipe_peminjaman' => 'jadwal_tetap',
                 'tanggal_peminjaman' => now()->toDateString(),
-                'jam_mulai'          => $jadwal->jam_mulai,
-                'jam_selesai'        => $jadwal->jam_selesai,
+                'jam_mulai' => $jadwal->jam_mulai,
+                'jam_selesai' => $jadwal->jam_selesai,
             ],
             [
                 'keperluan' => $jadwal->mata_kuliah,
-                'status'    => $status,
+                'status' => $status,
             ]
         );
     }
@@ -239,11 +239,11 @@ class MahasiswaController extends Controller
     public function storeAjukan(Request $request)
     {
         $validated = $request->validate([
-            'lab_id'             => 'required|exists:labs,id',
+            'lab_id' => 'required|exists:labs,id',
             'tanggal_peminjaman' => 'required|date',
-            'jam_mulai'          => 'required',
-            'jam_selesai'        => 'required|after:jam_mulai',
-            'keperluan'          => 'required|string|max:200',
+            'jam_mulai' => 'required',
+            'jam_selesai' => 'required|after:jam_mulai',
+            'keperluan' => 'required|string|max:200',
         ]);
 
         $lab = Lab::findOrFail($validated['lab_id']);
@@ -279,13 +279,13 @@ class MahasiswaController extends Controller
         }
 
         Peminjaman::create([
-            'user_id'            => auth()->id(),
-            'lab_id'             => $validated['lab_id'],
-            'tipe_peminjaman'    => 'non_jadwal',
+            'user_id' => auth()->id(),
+            'lab_id' => $validated['lab_id'],
+            'tipe_peminjaman' => 'non_jadwal',
             'tanggal_peminjaman' => $validated['tanggal_peminjaman'],
-            'jam_mulai'          => $validated['jam_mulai'],
-            'jam_selesai'        => $validated['jam_selesai'],
-            'keperluan'          => $validated['keperluan'],
+            'jam_mulai' => $validated['jam_mulai'],
+            'jam_selesai' => $validated['jam_selesai'],
+            'keperluan' => $validated['keperluan'],
         ]);
 
         return redirect()->route('mahasiswa.beranda');
@@ -331,11 +331,11 @@ class MahasiswaController extends Controller
     {
         $user = auth()->user();
         $validated = $request->validate([
-            'name'          => 'required|string|max:100',
+            'name' => 'required|string|max:100',
             'kelas_jurusan' => ['required', Rule::in(config('akademik.kelas'))],
-            'angkatan'      => ['required', Rule::in(config('akademik.angkatan'))],
-            'email'         => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
-            'no_wa'         => 'required|numeric|digits_between:10,15',
+            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
+            'no_wa' => 'required|numeric|digits_between:10,15',
         ]);
 
         $user->update($validated);
@@ -347,7 +347,7 @@ class MahasiswaController extends Controller
     {
         $request->validate([
             'current_password' => 'required',
-            'password'         => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ], [
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
