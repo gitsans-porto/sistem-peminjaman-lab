@@ -330,7 +330,14 @@ class MahasiswaController extends Controller
 
     public function notifikasi()
     {
-        return view('mahasiswa.notifikasi');
+
+        $notifikasi = Peminjaman::with(['lab:id,nama_lab', 'verifikator:id,name'])
+            ->where('user_id', auth()->id())
+            ->whereIn('status', ['disetujui', 'ditolak', 'selesai'])
+            ->latest('updated_at')
+            ->limit(20)
+            ->get();
+        return view('mahasiswa.notifikasi', compact('notifikasi'));
     }
 
     // ==================== HALAMAN AKUN (mahasiswa/akun) ====================
