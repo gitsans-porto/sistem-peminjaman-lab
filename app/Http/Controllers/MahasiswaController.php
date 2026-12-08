@@ -295,31 +295,28 @@ class MahasiswaController extends Controller
 
     public function riwayat(Request $request)
     {
-        $userId = auth()->id();
+        $status = $request->query('status');
         $statusList = ['selesai', 'ditolak', 'dibatalkan'];
 
-        $counts = [
-            'semua' => Peminjaman::where('user_id', $userId)->whereIn('status', $statusList)->count(),
-            'selesai' => Peminjaman::where('user_id', $userId)->where('status', 'selesai')->count(),
-            'ditolak' => Peminjaman::where('user_id', $userId)->where('status', 'ditolak')->count(),
-            'dibatalkan' => Peminjaman::where('user_id', $userId)->where('status', 'dibatalkan')->count(),
-        ];
-
-        $status = $request->query('status');
-
-        $riwayats = Peminjaman::with(['lab', 'verifikator', 'logKunci'])
-            ->where('user_id', $userId)
+        $all = Peminjaman::with(['lab', 'verifikator', 'logKunci'])
+            ->where('user_id', auth()->id())
             ->whereIn('status', $statusList)
-            ->when(in_array($status, $statusList, true), function ($query) use ($status) {
-                $query->where('status', $status);
-            })
             ->orderByDesc('tanggal_peminjaman')
             ->orderByDesc('jam_mulai')
             ->get();
 
-        return view('mahasiswa.riwayat', compact('riwayats', 'status', 'counts'));
+        $counts = [
+            'semua' => $all->count(),
+            'selesai' => $all->where('status', 'selesai')->count(),
+            'ditolak' => $all->where('status', 'ditolak')->count(),
+            'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
+        ];
 
+        $riwayats = in_array($status, $statusList) ? $all->where('status', $status) : $all;
+
+        return view('mahasiswa.riwayat', compact('riwayats', 'status', 'counts'));
     }
+
 
     // ==================== HALAMAN STATUS LAB (mahasiswa/status-lab) ====================
 
