@@ -14,7 +14,7 @@
 </li>
 
 <li class="nav-item">
-    <a href="{{ route('aslab.pengajuan') }}" class="nav-link {{ request()->routeIs('pengajuan') ? 'active' : '' }}">
+    <a href="{{ route('aslab.pengajuan') }}" class="nav-link {{ request()->routeIs('aslab.pengajuan') ? 'active' : '' }}">
         <i class="nav-icon bi bi-list-task"></i>
         <p>Peminjaman Lab</p>
     </a>
