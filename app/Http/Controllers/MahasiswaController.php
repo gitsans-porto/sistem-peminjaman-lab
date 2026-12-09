@@ -323,7 +323,41 @@ class MahasiswaController extends Controller
     public function statusLab()
     {
         $labs = Lab::orderBy('kode_lab')->get();
-        return view('mahasiswa.status-lab', compact('labs'));
+
+        $hariIni = $this->hariIni();
+        $tanggalIni = now()->toDateString();
+
+         $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
+            ->whereDate('tanggal_peminjaman', $tanggalIni)
+            ->get();
+
+        $semuaJadwalHariIni = JadwalTetap::where('hari', $hariIni)->get();
+        $jamSekarang = now()->format('H:i:s');
+        $labTerjadwal = [];
+
+        foreach ($semuaJadwalHariIni as $jadwal) {
+            $sedangBerlangsung =
+                $jadwal->jam_mulai <= $jamSekarang &&
+                $jadwal->jam_selesai > $jamSekarang;
+
+            if (!$sedangBerlangsung) {
+                continue;
+            }
+
+            $dibatalkan = $peminjamanJadwalHariIni
+                ->where('lab_id', $jadwal->lab_id)
+                ->where('jam_mulai', $jadwal->jam_mulai)
+                ->where('jam_selesai', $jadwal->jam_selesai)
+                ->where('status', 'dibatalkan')
+                ->isNotEmpty();
+
+            if (!$dibatalkan) {
+                $labTerjadwal[$jadwal->lab_id] = true;
+            }
+        }
+
+        return view('mahasiswa.status-lab', compact('labs', 'labTerjadwal'));
+        
     }
 
     // ==================== HALAMAN NOTIFIKASI (mahasiswa/notifikasi) ====================

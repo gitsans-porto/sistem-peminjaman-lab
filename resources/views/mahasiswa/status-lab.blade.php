@@ -30,8 +30,19 @@
                         <td>{{ $lab->kode_lab }}</td>
                         <td>{{ $lab->nama_lab }}</td>
                         <td>
-                            <span
-                                class="badge {{ $lab->status === \App\Enums\LabStatus::Tersedia ? 'bg-success' : 'bg-warning text-dark'}} px-3 px-2">{{ $lab->status->label() }}</span>
+                            @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                <span class="badge bg-warning text-dark px-3 py-2">
+                                    {{ $lab->status->label() }}
+                                </span>
+                            @elseif (!empty($labTerjadwal[$lab->id]))
+                                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
+                                    Terjadwal
+                                </span>
+                            @else
+                                <span class="badge bg-success px-3 py-2">
+                                    {{ $lab->status->label() }}
+                                </span>
+                            @endif
                         </td>
                         <td>{{ $lab->kapasitas }}</td>
                         <td>{{ $lab->lokasi }}</td>

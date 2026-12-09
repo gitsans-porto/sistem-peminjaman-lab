@@ -6,12 +6,14 @@ enum LabStatus: string
 {
     case Tersedia = 'tersedia';
     case Maintenance = 'maintenance';
+    case Terjadwal = 'terjadwal';
 
     public function label(): string
     {
         return match ($this) {
             self::Tersedia => 'Tersedia',
             self::Maintenance => 'Maintenance',
+            self::Terjadwal => 'Terjadwal',
         };
     }
 
@@ -20,6 +22,7 @@ enum LabStatus: string
         return match ($this) {
             self::Tersedia => 'btn-success',   
             self::Maintenance => 'btn-warning',
+            self::Terjadwal => 'btn-info-subtle',
         };
     }
 
@@ -28,6 +31,7 @@ enum LabStatus: string
         return match ($this) {
             self::Tersedia => self::Maintenance,   
             self::Maintenance => self::Tersedia,
+            self::Terjadwal => self::Terjadwal,
         };
     }
 }
