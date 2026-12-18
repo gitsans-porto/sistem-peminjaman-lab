@@ -154,57 +154,68 @@ class MahasiswaController extends Controller
         ));
     }
 
-    public function konfirmasiJadwal(JadwalTetap $jadwal)
-    {
-        abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.');
-        $this->pastikanJadwalMilikMahasiswa($jadwal);
+ public function konfirmasiJadwal(JadwalTetap $jadwal)
+{
+    abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.');
+    $this->pastikanJadwalMilikMahasiswa($jadwal);
 
-        if ($jadwal->lab->status === LabStatus::Maintenance) {
-            return back()->with('error', 'Laboratorium sedang dalam masa maintenance dan tidak bisa dikonfirmasi.');
-        }
+    // Tanggal jadwal yang dikonfirmasi: hari ini atau besok,
+    // tergantung enum hari pada jadwal tetapnya.
+    $tanggalJadwal = $jadwal->hari === $this->hariBesok()
+        ? today()->addDay()
+        : today();
 
-        if (Carbon::parse($jadwal->jam_selesai)->lte(now())) {
             return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
-        }
-
-        // Tolak konfirmasi jika slot jadwal sudah dibatalkan
-        $sudahDibatalkan = Peminjaman::where('lab_id', $jadwal->lab_id)
-            ->where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', now()->toDateString())
-            ->where('jam_mulai', $jadwal->jam_mulai)
-            ->where('jam_selesai', $jadwal->jam_selesai)
-            ->where('status', 'dibatalkan')
-            ->exists();
-
-        if ($sudahDibatalkan) {
-            return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda hari ini.');
-        }
-
-        // Jadwal tetap melibatkan seluruh kelas, tetapi peminjaman non-jadwal
-        // terikat ke pengajunya. Jadi yang menghalangi konfirmasi hanya
-        // peminjaman disetujui milik keting sendiri, karena keting yang harus
-        // mengonfirmasi dan mengambil kunci. Peminjaman mahasiswa sekelas
-        // lain tidak menghalangi kelasnya, dan yang masih pending juga tidak.
-        $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
-            $jadwal->kelas_prodi,
-            $jadwal->angkatan,
-            now()->toDateString(),
-            $jadwal->jam_mulai,
-            $jadwal->jam_selesai,
-            ['disetujui'],
-            null,
-            $jadwal,
-            auth()->id(),
-        );
-
-        if ($bentrokKelas) {
-            return back()->with('error', $bentrokKelas . ' Batalkan peminjaman tersebut terlebih dahulu, atau batalkan jadwal tetap ini.');
-        }
-
-        $this->simpanStatusJadwal($jadwal, 'disetujui');
-
-        return redirect()->route('mahasiswa.beranda');
+    if ($jadwal->lab->status === LabStatus::Maintenance) {
+        return back()->with('error', 'Laboratorium sedang dalam masa maintenance dan tidak bisa dikonfirmasi.');
     }
+
+    $waktuSelesai = Carbon::parse(
+        $tanggalJadwal->toDateString() . ' ' . $jadwal->jam_selesai
+    );
+
+    if ($waktuSelesai->lte(now())) {
+        return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
+    }
+
+    // Tolak konfirmasi jika slot jadwal sudah dibatalkan
+    $sudahDibatalkan = Peminjaman::where('lab_id', $jadwal->lab_id)
+        ->where('tipe_peminjaman', 'jadwal_tetap')
+        ->whereDate('tanggal_peminjaman', $tanggalJadwal->toDateString())
+        ->where('jam_mulai', $jadwal->jam_mulai)
+        ->where('jam_selesai', $jadwal->jam_selesai)
+        ->where('status', 'dibatalkan')
+        ->exists();
+
+    if ($sudahDibatalkan) {
+        return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda pada tanggal tersebut.');
+    }
+
+    // Jadwal tetap melibatkan seluruh kelas, tetapi peminjaman non-jadwal
+    // terikat ke pengajunya. Jadi yang menghalangi konfirmasi hanya
+    // peminjaman disetujui milik keting sendiri, karena keting yang harus
+    // mengonfirmasi dan mengambil kunci. Peminjaman mahasiswa sekelas
+    // lain tidak menghalangi kelasnya, dan yang masih pending juga tidak.
+    $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
+        $jadwal->kelas_prodi,
+        $jadwal->angkatan,
+        $tanggalJadwal->toDateString(),
+        $jadwal->jam_mulai,
+        $jadwal->jam_selesai,
+        ['disetujui'],
+        null,
+        $jadwal,
+        auth()->id(),
+    );
+
+    if ($bentrokKelas) {
+        return back()->with('error', $bentrokKelas . ' Batalkan peminjaman tersebut terlebih dahulu, atau batalkan jadwal tetap ini.');
+    }
+
+    $this->simpanStatusJadwal($jadwal, 'disetujui');
+
+    return redirect()->route('mahasiswa.beranda');
+}
 
     public function batalkanJadwal(JadwalTetap $jadwal)
     {
@@ -478,11 +489,11 @@ class MahasiswaController extends Controller
 
 private function hariBesok(): string
 {
-    $urutanHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    $urutanHari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
 
     $indexHariIni = array_search($this->hariIni(), $urutanHari, true);
 
-    return $urutanHari[($indexHariIni + 1) % 7];
+    return $urutanHari[($indexHariIni + 1) % 6];
 }
 
     private function simpanStatusJadwal(JadwalTetap $jadwal, string $status): void
