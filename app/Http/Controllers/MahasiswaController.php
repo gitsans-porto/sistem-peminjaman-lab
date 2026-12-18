@@ -165,7 +165,6 @@ class MahasiswaController extends Controller
         ? today()->addDay()
         : today();
 
-            return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
     if ($jadwal->lab->status === LabStatus::Maintenance) {
         return back()->with('error', 'Laboratorium sedang dalam masa maintenance dan tidak bisa dikonfirmasi.');
     }
