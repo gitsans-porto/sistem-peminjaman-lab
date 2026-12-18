@@ -44,7 +44,7 @@ class MahasiswaController extends Controller
     $batas = now()->addMinute();
 
    
-    return $batas->isToday() ? $batas->format('H:i') : null;
+    return $batas->isYesterday() ? $batas->format('H:i') : null;
 }
 
     // ==================== HALAMAN BERANDA (mahasiswa/beranda) ====================
@@ -53,6 +53,18 @@ class MahasiswaController extends Controller
     {
         $mahasiswa = auth()->user();
         $hariIni = $this->hariIni();
+
+        $namaHari = [
+            1 => 'senin',
+            2 => 'selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'jumat',
+            6 => 'sabtu',
+            7 => 'Minggu',
+        ];
+        $hariBesok = $namaHari[now()->addDay()->dayOfWeekIso];
+
         $tanggalIni = now()->toDateString();
 
         $labs = Lab::with([
@@ -67,6 +79,8 @@ class MahasiswaController extends Controller
                     ->orderBy('jam_mulai');
             },
         ])->get();
+
+
         $peminjamanAktifs = Peminjaman::with(['lab', 'logKunci'])
             ->where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'disetujui'])
@@ -75,7 +89,7 @@ class MahasiswaController extends Controller
             ->get();
 
         $jadwalHariIni = JadwalTetap::with('lab')
-            ->where('hari', $hariIni)
+            ->where('hari', $hariBesok)
             ->where('kelas_prodi', $mahasiswa->kelas_jurusan)
             ->where('angkatan', $mahasiswa->angkatan)
             ->orderBy('jam_mulai')
@@ -442,21 +456,34 @@ class MahasiswaController extends Controller
     }
 
     private function pastikanJadwalMilikMahasiswa(JadwalTetap $jadwal): void
-    {
-        $mahasiswa = auth()->user();
-        if (
-            $jadwal->kelas_prodi !== $mahasiswa->kelas_jurusan ||
-            $jadwal->angkatan !== $mahasiswa->angkatan ||
-            $jadwal->hari !== $this->hariIni()
-        ) {
-            abort(403, 'Jadwal tetap ini bukan milik kelas Anda hari ini.');
-        }
+{
+    $mahasiswa = auth()->user();
 
-        // Konfirmasi dan pembatalan jadwal tetap hanya wewenang ketua tingkat.
-        if (!$mahasiswa->keting) {
-            abort(403, 'Hanya ketua tingkat yang dapat mengonfirmasi atau membatalkan jadwal tetap.');
-        }
+    if (
+        $jadwal->kelas_prodi !== $mahasiswa->kelas_jurusan ||
+        $jadwal->angkatan !== $mahasiswa->angkatan ||
+        (
+            $jadwal->hari !== $this->hariIni() &&
+            $jadwal->hari !== $this->hariBesok()
+        )
+    ) {
+        abort(403, 'Jadwal tetap ini bukan milik kelas Anda hari ini atau besok.');
     }
+
+    // Konfirmasi dan pembatalan jadwal tetap hanya wewenang ketua tingkat.
+    if (!$mahasiswa->keting) {
+        abort(403, 'Hanya ketua tingkat yang dapat mengonfirmasi atau membatalkan jadwal tetap.');
+    }
+}
+
+private function hariBesok(): string
+{
+    $urutanHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    $indexHariIni = array_search($this->hariIni(), $urutanHari, true);
+
+    return $urutanHari[($indexHariIni + 1) % 7];
+}
 
     private function simpanStatusJadwal(JadwalTetap $jadwal, string $status): void
     {
