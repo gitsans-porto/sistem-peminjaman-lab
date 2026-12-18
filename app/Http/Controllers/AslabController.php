@@ -176,6 +176,9 @@ class AslabController extends Controller
             'email' => $request->email,
             'kelas_jurusan' => $request->kelas_jurusan,
             'no_wa' => $request->whatsapp,
+
+
+
         ]);
 
         // Update roles (pivot table) - Aslab hanya mengelola role Ketua Tingkat
