@@ -113,7 +113,7 @@
       font-weight: bold;
     }
   </style>
-  <title>Laboratiorium</title>
+  <title>Laboratorium</title>
 
 </head>
 

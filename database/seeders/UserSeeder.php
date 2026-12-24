@@ -71,5 +71,39 @@ class UserSeeder extends Seeder
             ]
         );
         $admin->roles()->sync([$adminRole->id, $aslabRole->id, $mahasiswaRole->id]);
+
+        $kelasJadwalTetap = [
+            ['PTI-A', '2023'], ['PTI-A', '2024'], ['PTI-A', '2025'], ['PTI-A', '2026'],
+            ['PTI-B', '2023'], ['PTI-B', '2024'], ['PTI-B', '2025'], ['PTI-B', '2026'],
+            ['PTI-C', '2023'], ['PTI-C', '2024'], ['PTI-C', '2025'], ['PTI-C', '2026'],
+            ['PTI-D', '2024'], ['PTI-D', '2025'], ['PTI-D', '2026'],
+            ['PTI-E', '2024'], ['PTI-E', '2025'], ['PTI-E', '2026'],
+            ['SI-A', '2024'], ['SI-A', '2025'], ['SI-A', '2026'],
+            ['SI-B', '2024'], ['SI-B', '2025'], ['SI-B', '2026'],
+            ['SI-C', '2024'], ['SI-C', '2025'], ['SI-C', '2026'],
+            ['SI-D', '2024'], ['SI-D', '2025'], ['SI-D', '2026'],
+            ['SI-E', '2024'], ['SI-E', '2025'], ['SI-E', '2026'],
+        ];
+
+        $defaultPassword = Hash::make('password');
+
+        foreach ($kelasJadwalTetap as $index => [$kelas, $angkatan]) {
+            $kodeUrut = str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
+            $tahunSingkat = substr($angkatan, -2);
+
+            $akunKelas = User::updateOrCreate(
+                ['email' => "{$kelas}{$tahunSingkat}@gmail.com"],
+                [
+                    'nim_nip'       => "5314241{$kodeUrut}",
+                    'name'          => "Mahasiswa {$kelas} {$angkatan}",
+                    'password'      => $defaultPassword,
+                    'no_wa'         => '081234568' . str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
+                    'kelas_jurusan' => $kelas,
+                    'angkatan'      => $angkatan,
+                    'keting'        => false,
+                ]
+            );
+            $akunKelas->roles()->sync([$mahasiswaRole->id]);
+        }
     }
 }

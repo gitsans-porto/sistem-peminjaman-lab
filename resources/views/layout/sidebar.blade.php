@@ -1,6 +1,6 @@
 <aside class="app-sidebar bg-body shadow">
   <div class="sidebar-brand">
-    <a href="{{route('welcome')}}"><img src="{{ asset('img/jtifmerah.png')}}" alt="Laboratoritum" class="sidebar-logo">
+    <a href="{{route('welcome')}}"><img src="{{ asset('img/jtifmerah.png')}}" alt="Laboratorium" class="sidebar-logo">
     </a>
   </div>
   <div class="sidebar-wrapper d-flex flex-column h-100">
